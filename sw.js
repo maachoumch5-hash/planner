@@ -1,5 +1,5 @@
 // Service worker: cache the app so it works offline
-const CACHE = "planner-v1";
+const CACHE = "planner-v6";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

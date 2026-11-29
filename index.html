@@ -21,11 +21,11 @@ h1{font-size:28px;font-weight:800;margin:4px 0 2px;letter-spacing:-.02em}
 h2{font-size:18px;margin:22px 0 8px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0}
-.ev{display:flex;gap:12px;align-items:center;border-left:5px solid var(--col,var(--acc))}
+.ev{display:flex;gap:12px;align-items:center;border-inline-start:5px solid var(--col,var(--acc))}
 .ev .t{flex:1;min-width:0}.ev b{display:block}.ev small{color:var(--mute)}
 .ev.done b{text-decoration:line-through;opacity:.5}
 input,select,textarea,button{font:inherit;color:inherit}
-input[type=text],input[type=date],input[type=time],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
 .btn{background:var(--acc);color:var(--accink);border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
@@ -39,7 +39,7 @@ nav button.on{color:var(--acc);font-weight:800}
 .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .days button{flex:1;min-width:46px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 0;cursor:pointer}
 .days button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
-.fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:27px;font-size:28px;border:0;background:var(--acc);color:var(--accink);cursor:pointer}
+.fab{position:fixed;inset-inline-end:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:54px;height:54px;border-radius:27px;font-size:28px;border:0;background:var(--acc);color:var(--accink);cursor:pointer}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .sheet{background:var(--card);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
 .timer{font-size:56px;font-weight:800;text-align:center;margin:6px 0}
@@ -47,9 +47,13 @@ nav button.on{color:var(--acc);font-weight:800}
 .lang{background:var(--acc);color:var(--accink);border-radius:14px;padding:12px 14px;margin:8px 0;font-weight:600}
 .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}.mg button{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;padding:2px;font-size:13px}.mg .td{border-color:var(--acc);font-weight:800}.dot{display:inline-block;width:6px;height:6px;border-radius:3px;margin:0 1px}
 .tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:1px 7px;margin:4px 4px 0 0;color:var(--mute)}
+#thm{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));inset-inline-end:12px;width:38px;height:38px;border-radius:19px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer;z-index:5}
+main{zoom:var(--z,1);padding-top:46px}
+.mini{background:none;border:1px solid var(--line);border-radius:8px;width:34px;height:34px;color:var(--ink);cursor:pointer;flex:none}
 </style>
 </head>
 <body>
+<button id="thm" onclick="quickTheme()" aria-label="Theme">◐</button>
 <main id="app"></main>
 <script>
 // ===== Données =====
@@ -67,28 +71,31 @@ E("Sport","16:00","17:00","sport",[1,2]),E("Sport","17:00","18:00","sport",[4]),
 E("Langue du jour","19:00","19:30","lang",[0,1,2,3,4,5,6]),
 E("Film / PlayStation","21:00","23:30","loisir",[0,3])]}
 var S=load();
-function load(){try{var r=localStorage.getItem("planner1");if(r){var o=JSON.parse(r);if(o.study===undefined)o.study=true;o.events.forEach(function(e){if(e.sw===undefined&&e.cat=="uni"&&e.repeat=="days"&&e.days.length==1&&e.days[0]==4)e.sw=1});return o}}catch(x){}
-return{first:"",last:"",theme:"auto",notif:false,study:true,events:defaults(),notes:[],done:{},fired:{}}}
+S.journal=S.journal||{};S.skip=S.skip||{};S.act=S.act||{};S.gt=S.gt||{sport:3,web:4,plc:2,lang:7};S.catn=S.catn||{};S.catc=S.catc||{};S.run=S.run||null;
+function load(){try{var r=localStorage.getItem("planner1");if(r){var o=JSON.parse(r);if(o.study===undefined)o.study=true;if(o.ready===undefined)o.ready=true;o.events.forEach(function(e){if(e.sw===undefined&&e.cat=="uni"&&e.repeat=="days"&&e.days.length==1&&e.days[0]==4)e.sw=1});return o}}catch(x){}
+return{first:"",last:"",theme:"auto",notif:false,study:true,ready:false,events:[],notes:[],done:{},fired:{}}}
 function save(){try{localStorage.setItem("planner1",JSON.stringify(S))}catch(x){}}
 // ===== Utilitaires =====
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function langOf(d){var w=d.getDay();return w==6?"Révision allemand + anglais":([0,2,4].indexOf(w)>=0?"Allemand":"Anglais")}
+function langOf(d){var w=d.getDay(),sl=S.sl||"both";if(sl=="off")return"";if(sl=="de")return"Allemand";if(sl=="en")return"Anglais";return w==6?"Révision allemand + anglais":([0,2,4].indexOf(w)>=0?"Allemand":"Anglais")}
 function occ(ds){var d=parse(ds),w=d.getDay();
 return S.events.filter(function(e){
 if(e.repeat=="none")return e.date==ds;
 if(e.repeat=="daily")return true;
 if(e.repeat=="weekly")return e.date?parse(e.date).getDay()==w:(e.days||[]).indexOf(w)>=0;
-return (e.days||[]).indexOf(w)>=0}).filter(function(e){return S.study||!e.sw}).sort(function(a,b){return a.start<b.start?-1:1})}
-function title(e,ds){return e.cat=="lang"&&e.title=="Langue du jour"?"Langue : "+langOf(parse(ds)):e.title}
-function weekStart(d){var x=new Date(d);x.setDate(x.getDate()-x.getDay());return x}
+return (e.days||[]).indexOf(w)>=0}).filter(function(e){return(S.study||!e.sw)&&!S.skip[e.id+"|"+ds]}).sort(function(a,b){return a.start<b.start?-1:1})}
+function title(e,ds){return e.cat=="lang"&&e.title=="Langue du jour"?(langOf(parse(ds))?"Langue : "+langOf(parse(ds)):"Langue"):e.title}
+function weekStart(d){var x=new Date(d);x.setDate(x.getDate()-((x.getDay()-(S.wk||0)+7)%7));return x}
 var tab="today",sel=iso(new Date()),pomo={sec:1500,mode:"Focus",run:null};
 // ===== Rendu =====
-function render(){
-document.documentElement.setAttribute("data-theme",S.theme=="auto"?"":S.theme);
+function render(){render0();i18n()}
+function render0(){
+document.documentElement.setAttribute("data-theme",S.theme=="auto"?"":S.theme);document.documentElement.style.setProperty("--z",S.big?"1.15":"1");applyCats();
 var a=document.getElementById("app");
-if(!S.first){a.innerHTML='<h1>Bienvenue</h1><p class="sub">Dis-moi comment t’appeler.</p><label>Prénom</label><input type="text" id="f"><label>Nom</label><input type="text" id="l"><p><button class="btn" onclick="onboard()">Commencer</button></p>';return}
+if(!S.first){a.innerHTML=langBtns()+'<h1>Bienvenue</h1><p class="sub">Dis-moi comment t’appeler.</p><label>Prénom</label><input type="text" id="f"><label>Nom</label><input type="text" id="l"><p><button class="btn" onclick="onboard()">Commencer</button></p>';return}
+if(!S.ready){a.innerHTML=vSetup();return}
 var h="";
 if(tab=="today")h=vToday();else if(tab=="agenda")h=vAgenda();else if(tab=="notes")h=vNotes();else if(tab=="goals")h=vGoals();else h=vSettings();
 a.innerHTML=h+nav();
@@ -99,22 +106,22 @@ function go(t){tab=t;render()}
 function onboard(){var f=document.getElementById("f").value.trim(),l=document.getElementById("l").value.trim();
 if(!f){alert("Entre ton prénom.");return}S.first=f;S.last=l;save();render()}
 function evCard(e,ds,edit){var k=e.id+"|"+ds,d=S.done[k];
-return'<div class="card ev'+(d?" done":"")+'" style="--col:var('+CATS[e.cat][1]+')"><input type="checkbox" '+(d?"checked":"")+' onchange="tick(\''+k+'\')" aria-label="Fait"><div class="t" '+(edit?'onclick="openEv(\''+e.id+'\')" style="cursor:pointer"':"")+"><b>"+esc(title(e,ds))+"</b><small>"+e.start+" – "+e.end+" · "+CATS[e.cat][0]+"</small></div></div>"}
+return'<div class="card ev'+(d?" done":"")+'" style="--col:var('+CATS[e.cat][1]+')"><input type="checkbox" '+(d?"checked":"")+' onchange="tick(\''+k+'\')" aria-label="Fait"><div class="t" '+(edit?'onclick="openEv(\''+e.id+'\')" style="cursor:pointer"':"")+"><b>"+esc(title(e,ds))+"</b><small>"+e.start+" – "+e.end+" · "+CATS[e.cat][0]+evExtra(e,ds,k)+"</small></div>"+(d?"":'<button class="mini" onclick="mv(\''+e.id+'\',\''+ds+'\')" aria-label="Demain">→</button>')+'<button class="mini" onclick="tg(\''+k+'\')" aria-label="Chrono">'+(S.run&&S.run.k==k?"■":"▶")+"</button></div>"}
 function tick(k){if(S.done[k])delete S.done[k];else S.done[k]=true;save();render()}
 function vToday(){var ds=iso(new Date()),d=new Date(),ev=occ(ds),hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2),nx=ev.filter(function(e){return e.start>=hm&&!S.done[e.id+"|"+ds]})[0],n=ev.filter(function(e){return S.done[e.id+"|"+ds]}).length,p=ev.length?Math.round(n/ev.length*100):0;
 return"<h1>Salut, "+esc(S.first)+"</h1><p class=\"sub\">"+DAYF[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)+"</p>"+
-'<div class="lang">Langue du jour : '+langOf(d)+"</div>"+(nx?'<div class="card"><small>Prochain</small><br><b>'+esc(title(nx,ds))+"</b> à "+nx.start+"</div>":"")+
+(langOf(d)?'<div class="lang">Langue du jour : '+langOf(d)+"</div>":"")+(nx?'<div class="card"><small>Prochain</small><br><b>'+esc(title(nx,ds))+"</b> à "+nx.start+"</div>":"")+
 '<div class="card"><div class="row" style="justify-content:space-between"><b>Progression</b><span>'+n+"/"+ev.length+'</span></div><div class="bar" style="margin-top:8px"><i style="width:'+p+'%"></i></div></div>'+
-(ev.length?ev.map(function(e){return evCard(e,ds,false)}).join(""):'<div class="empty">Rien de prévu aujourd’hui. Ajoute un événement dans l’agenda.</div>')}
+(ev.length?ev.map(function(e){return evCard(e,ds,false)}).join(""):'<div class="empty">Rien de prévu aujourd’hui. Ajoute un événement dans l’agenda.</div>')+journalCard(ds)}
 function vAgenda(){if(vm=="month")return vMonth();var ws=weekStart(parse(sel)),b="";
-for(var i=0;i<7;i++){var x=new Date(ws);x.setDate(ws.getDate()+i);var s=iso(x);b+='<button class="'+(s==sel?"on":"")+'" onclick="sel=\''+s+'\';render()">'+DAYN[i]+"<br><b>"+x.getDate()+"</b></button>"}
+for(var i=0;i<7;i++){var x=new Date(ws);x.setDate(ws.getDate()+i);var s=iso(x);b+='<button class="'+(s==sel?"on":"")+'" onclick="sel=\''+s+'\';render()">'+DAYN[x.getDay()]+"<br><b>"+x.getDate()+"</b></button>"}
 var ev=occ(sel);
-return"<h1>Agenda</h1>"+vtoggle()+"<div class=\"row\"><button class=\"btn ghost\" onclick=\"shift(-7)\">‹ Semaine</button><button class=\"btn ghost\" onclick=\"shift(7)\">Semaine ›</button></div><div class=\"days\" style=\"margin-top:10px\">"+b+"</div><h2>"+DAYF[parse(sel).getDay()]+"</h2>"+
+return"<h1>Agenda</h1>"+vtoggle()+evSearch()+"<div class=\"row\"><button class=\"btn ghost\" onclick=\"shift(-7)\">‹ Semaine</button><button class=\"btn ghost\" onclick=\"shift(7)\">Semaine ›</button></div><div class=\"days\" style=\"margin-top:10px\">"+b+"</div><h2>"+DAYF[parse(sel).getDay()]+"</h2>"+
 (ev.length?ev.map(function(e){return evCard(e,sel,true)}).join(""):'<div class="empty">Aucun événement ce jour-là.</div>')+'<button class="fab" onclick="openEv()" aria-label="Ajouter">+</button>'}
 var vm="week",mo=new Date();mo.setDate(1);
 var MN=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function vtoggle(){return'<div class="row" style="margin:6px 0"><button class="btn'+(vm=="week"?"":" ghost")+'" onclick="vm=\'week\';render()">Semaine</button><button class="btn'+(vm=="month"?"":" ghost")+'" onclick="vm=\'month\';render()">Mois</button></div>'}
-function vMonth(){var y=mo.getFullYear(),m=mo.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),td=iso(new Date()),g=DAYN.map(function(x){return"<small>"+x+"</small>"}).join("");
+function vMonth(){var y=mo.getFullYear(),m=mo.getMonth(),f=(new Date(y,m,1).getDay()-(S.wk||0)+7)%7,n=new Date(y,m+1,0).getDate(),td=iso(new Date()),g=DAYN.map(function(x,i){return"<small>"+DAYN[(i+(S.wk||0))%7]+"</small>"}).join("");
 for(var i=0;i<f;i++)g+="<span></span>";
 for(var d=1;d<=n;d++){var s=iso(new Date(y,m,d)),cs={};occ(s).forEach(function(e){cs[e.cat]=1});
 g+='<button class="'+(s==td?"td":"")+'" onclick="sel=\''+s+'\';vm=\'week\';render()">'+d+"<br>"+Object.keys(cs).map(function(k){return'<i class="dot" style="background:var('+CATS[k][1]+')"></i>'}).join("")+"</button>"}
@@ -127,8 +134,8 @@ var rm=[[0,"Aucun"],[10,"10 min avant"],[30,"30 min avant"],[60,"1 h avant"],[14
 var rp=[["none","Jamais"],["daily","Chaque jour"],["weekly","Chaque semaine"],["days","Jours choisis"]].map(function(r){return'<option value="'+r[0]+'"'+(e.repeat==r[0]?" selected":"")+">"+r[1]+"</option>"}).join("");
 var dc=DAYN.map(function(n,i){return'<label style="display:inline-block;margin-right:8px"><input type="checkbox" class="wd" value="'+i+'" '+((e.days||[]).indexOf(i)>=0?"checked":"")+"> "+n+"</label>"}).join("");
 var m=document.createElement("div");m.className="modal";m.id="modal";
-m.innerHTML='<div class="sheet"><h2 style="margin-top:0">'+(id?"Modifier":"Nouvel")+' événement</h2><label>Titre</label><input type="text" id="e_t" value="'+esc(e.title)+'"><label>Date</label><input type="date" id="e_d" value="'+(e.date||sel)+'"><div class="row"><div style="flex:1"><label>Début</label><input type="time" id="e_s" value="'+e.start+'"></div><div style="flex:1"><label>Fin</label><input type="time" id="e_e" value="'+e.end+'"></div></div><label>Catégorie</label><select id="e_c">'+co+'</select><label>Rappel</label><select id="e_r">'+rm+'</select><label>Répétition</label><select id="e_p">'+rp+"</select><div>"+dc+'</div><label>Note</label><textarea id="e_n" rows="2">'+esc(e.note||"")+'</textarea><div class="row" style="margin-top:14px"><button class="btn" onclick="saveEv(\''+(id||"")+'\')">Enregistrer</button><button class="btn ghost" onclick="closeM()">Annuler</button>'+(id?'<button class="btn del" onclick="delEv(\''+id+'\')">Supprimer</button>':"")+"</div></div>";
-document.body.appendChild(m)}
+m.innerHTML='<div class="sheet"><h2 style="margin-top:0">'+(id?"Modifier":"Nouvel")+' événement</h2><label>Titre</label><input type="text" id="e_t" value="'+esc(e.title)+'"><label>Date</label><input type="date" id="e_d" value="'+(e.date||sel)+'"><div class="row"><div style="flex:1"><label>Début</label><input type="time" id="e_s" value="'+e.start+'"></div><div style="flex:1"><label>Fin</label><input type="time" id="e_e" value="'+e.end+'"></div></div><label>Catégorie</label><select id="e_c">'+co+'</select><label>Rappel</label><select id="e_r">'+rm+'</select><label>Répétition</label><select id="e_p">'+rp+"</select><div>"+dc+'</div><label>Note</label><textarea id="e_n" rows="2">'+esc(e.note||"")+'</textarea><div class="row" style="margin-top:14px"><button class="btn" onclick="saveEv(\''+(id||"")+'\')">Enregistrer</button><button class="btn ghost" onclick="closeM()">Annuler</button>'+(id?'<button class="btn ghost" onclick="skipDay(\''+id+'\')">Ignorer ce jour</button><button class="btn del" onclick="delEv(\''+id+'\')">Supprimer</button>':"")+"</div></div>";
+document.body.appendChild(m);i18n(m)}
 function closeM(){var m=document.getElementById("modal");if(m)m.remove()}
 function saveEv(id){var t=document.getElementById("e_t").value.trim(),s=document.getElementById("e_s").value,en=document.getElementById("e_e").value,dt=document.getElementById("e_d").value,p=document.getElementById("e_p").value;
 var days=[].slice.call(document.querySelectorAll(".wd:checked")).map(function(x){return+x.value});
@@ -149,7 +156,7 @@ function openNote(id){var n=S.notes.filter(function(x){return x.id==id})[0]||{t:
 var seen={},opts='<option value="">Aucun</option>'+S.events.filter(function(e){if(seen[e.title])return false;seen[e.title]=1;return true}).map(function(e){return'<option value="'+e.id+'"'+(n.ev==e.id?" selected":"")+">"+esc(e.title)+"</option>"}).join("");
 var m=document.createElement("div");m.className="modal";m.id="modal";
 m.innerHTML='<div class="sheet"><h2 style="margin-top:0">'+(id?"Modifier":"Nouvelle")+' note</h2><label>Titre</label><input type="text" id="n_t" value="'+esc(n.t)+'"><label>Contenu</label><textarea id="n_b" rows="5">'+esc(n.b)+'</textarea><label>Tags (séparés par des virgules)</label><input type="text" id="n_g" value="'+esc(n.g)+'"><label>Lier à un événement</label><select id="n_e">'+opts+'</select><div class="row" style="margin-top:14px"><button class="btn" onclick="saveNote(\''+(id||"")+'\')">Enregistrer</button><button class="btn ghost" onclick="closeM()">Annuler</button>'+(id?'<button class="btn del" onclick="delNote(\''+id+'\')">Supprimer</button>':"")+"</div></div>";
-document.body.appendChild(m)}
+document.body.appendChild(m);i18n(m)}
 function saveNote(id){var t=document.getElementById("n_t").value.trim();if(!t){alert("Le titre est obligatoire.");return}
 var o={id:id||"n"+Date.now(),t:t,b:document.getElementById("n_b").value,g:document.getElementById("n_g").value,ev:document.getElementById("n_e").value};
 if(id)S.notes=S.notes.map(function(x){return x.id==id?o:x});else S.notes.unshift(o);save();closeM();render()}
@@ -160,26 +167,32 @@ for(var i=0;i<7;i++){var x=new Date(ws);x.setDate(ws.getDate()+i);var s=iso(x);o
 function streak(){var n=0,d=new Date();
 for(var i=0;i<365;i++){var s=iso(d),any=occ(s).some(function(e){return e.cat!="uni"&&S.done[e.id+"|"+s]});
 if(any)n++;else if(i>0)break;d.setDate(d.getDate()-1)}return n}
-function vGoals(){var g=[["sport","Sport",3],["web","Web dev",4],["plc","PLC",2],["lang","Langues",7]];
+function vGoals(){var g=Object.keys(CATS).filter(function(k){return(S.gt[k]||0)>0}).map(function(k){return[k,k=="lang"?"Langues":CATS[k][0],S.gt[k]]});
 var h="<h1>Objectifs</h1><p class=\"sub\">Cette semaine · série en cours : <b>"+streak()+" jour(s)</b></p>";
 g.forEach(function(x){var c=weekCount(x[0]),p=Math.min(100,Math.round(c/x[2]*100));
-h+='<div class="card"><div class="row" style="justify-content:space-between"><b>'+x[1]+"</b><span>"+c+"/"+x[2]+'</span></div><div class="bar" style="margin-top:8px;--col:var('+CATS[x[0]][1]+')"><i style="width:'+p+'%"></i></div></div>'});
+h+='<div class="card"><div class="row" style="justify-content:space-between"><b>'+x[1]+"</b><span>"+c+"/"+x[2]+(c>=x[2]?" ✓":"")+'</span></div><div class="bar" style="margin-top:8px;--col:var('+CATS[x[0]][1]+')"><i style="width:'+p+'%"></i></div></div>'});
 if(new Date().getDay()==6)h+='<div class="lang">Bilan du samedi : '+g.map(function(x){return x[1]+" "+weekCount(x[0])+"/"+x[2]}).join(", ")+"</div>";
+h+=vStats()+vGoalEdit();
 var m=Math.floor(pomo.sec/60),s=pomo.sec%60;
 h+='<h2>Pomodoro</h2><div class="card"><div class="sub" style="text-align:center;margin:0">'+pomo.mode+'</div><div class="timer" id="tm">'+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+'</div><div class="row" style="justify-content:center"><button class="btn" onclick="pStart()">'+(pomo.run?"Pause":"Démarrer")+'</button><button class="btn ghost" onclick="pReset()">Réinitialiser</button></div></div>';
 return h}
 function pStart(){if(pomo.run){clearInterval(pomo.run);pomo.run=null;render();return}
-pomo.run=setInterval(function(){pomo.sec--;if(pomo.sec<=0){var f=pomo.mode=="Focus";pomo.mode=f?"Pause":"Focus";pomo.sec=f?300:1500;notify(f?"Pause de 5 minutes":"Retour au focus")}
+pomo.run=setInterval(function(){pomo.sec--;if(pomo.sec<=0){var f=pomo.mode=="Focus";pomo.mode=f?"Pause":"Focus";pomo.sec=f?300:1500;notify(tr(f?"Pause de 5 minutes":"Retour au focus"))}
 var t=document.getElementById("tm");if(t)t.textContent=String(Math.floor(pomo.sec/60)).padStart(2,"0")+":"+String(pomo.sec%60).padStart(2,"0")},1000);render()}
 function pReset(){clearInterval(pomo.run);pomo.run=null;pomo.sec=1500;pomo.mode="Focus";render()}
 // ===== Réglages =====
 function vSettings(){
 return'<h1>Réglages</h1><div class="card"><b>Profil</b><label>Prénom</label><input type="text" id="s_f" value="'+esc(S.first)+'"><label>Nom</label><input type="text" id="s_l" value="'+esc(S.last)+'"><p><button class="btn" onclick="S.first=document.getElementById(\'s_f\').value.trim()||S.first;S.last=document.getElementById(\'s_l\').value.trim();save();render()">Enregistrer</button></p></div>'+
-'<div class="card"><b>Semaine</b><select onchange="S.study=this.value==\'1\';save();render()"><option value="1"'+(S.study?" selected":"")+'>Semaine d’étude (jeudi jusqu’à 12:50)</option><option value="0"'+(S.study?"":" selected")+'>Semaine normale (pas de cours le jeudi)</option></select></div>'+
+'<div class="card"><b>Langue de l’app</b><select onchange="S.lang=this.value;LANG=S.lang;save();render()">'+opt([["fr","Français"],["en","English"],["ar","العربية"]],LANG)+'</select></div>'+
+'<div class="card"><b>Premier jour de la semaine</b><select onchange="S.wk=+this.value;save();render()">'+opt([[0,"Dimanche"],[1,"Lundi"]],S.wk||0)+'</select></div>'+
+'<div class="card"><b>Taille du texte</b><select onchange="S.big=this.value==\'1\';save();render()">'+opt([[0,"Normal"],[1,"Grand"]],S.big?1:0)+'</select></div>'+
+'<div class="card"><b>Langue à pratiquer</b><select onchange="S.sl=this.value;save();render()">'+opt([["both","Allemand + Anglais"],["de","Allemand"],["en","Anglais"],["off","Aucune"]],S.sl||"both")+'</select></div>'+
+(S.events.some(function(e){return e.sw})?'<div class="card"><b>Semaine</b><select onchange="S.study=this.value==\'1\';save();render()"><option value="1"'+(S.study?" selected":"")+'>Semaine d’étude (jeudi jusqu’à 12:50)</option><option value="0"'+(S.study?"":" selected")+'>Semaine normale (pas de cours le jeudi)</option></select></div>':"")+
 '<div class="card"><b>Rappel par défaut</b><select onchange="S.defRem=+this.value;save()">'+[[0,"Aucun"],[10,"10 min avant"],[30,"30 min avant"],[60,"1 h avant"]].map(function(r){return'<option value="'+r[0]+'"'+((S.defRem==null?30:S.defRem)==r[0]?" selected":"")+">"+r[1]+"</option>"}).join("")+"</select></div>"+
 '<div class="card"><b>Thème</b><select onchange="S.theme=this.value;save();render()">'+[["auto","Automatique"],["light","Clair"],["dark","Sombre"]].map(function(o){return'<option value="'+o[0]+'"'+(S.theme==o[0]?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select></div>"+
 '<div class="card"><b>Notifications</b><p class="sub">'+(S.notif?"Activées":"Désactivées")+'. Les rappels arrivent seulement quand l’app est ouverte. Sur iPhone, ajoute d’abord la page à l’écran d’accueil.</p><button class="btn" onclick="toggleNotif()">'+(S.notif?"Désactiver":"Activer")+"</button></div>"+
-'<div class="card"><b>Sauvegarde</b><p class="sub">Copie ce texte pour sauvegarder, colle-le pour restaurer.</p><textarea id="bk" rows="4">'+esc(JSON.stringify(S))+'</textarea><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="var t=document.getElementById(\'bk\');t.select();document.execCommand(\'copy\')">Copier</button><button class="btn" onclick="imp()">Importer</button></div></div>'+
+'<div class="card"><b>Agenda</b><p class="sub">Supprime tous les événements pour repartir de zéro.</p><button class="btn del" onclick="if(confirm(\'Supprimer tous les événements ?\')){S.events=[];save();render()}">Vider l’agenda</button></div>'+
+setExtra()+'<div class="card"><b>Sauvegarde</b><p class="sub">Copie ce texte pour sauvegarder, colle-le pour restaurer.</p><textarea id="bk" rows="4">'+esc(JSON.stringify(S))+'</textarea><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="var t=document.getElementById(\'bk\');t.select();document.execCommand(\'copy\')">Copier</button><button class="btn" onclick="imp()">Importer</button></div></div>'+
 '<div class="card"><button class="btn del" onclick="if(confirm(\'Tout effacer ?\')){localStorage.removeItem(\'planner1\');S=load();render()}">Tout réinitialiser</button></div>'}
 function imp(){try{var o=JSON.parse(document.getElementById("bk").value);if(!o.events)throw 1;S=o;save();render();alert("Données importées.")}catch(x){alert("Texte invalide. Colle une sauvegarde complète.")}}
 function toggleNotif(){if(S.notif){S.notif=false;save();render();return}
@@ -193,7 +206,308 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 // ===== Rappels (toutes les 30 s, app ouverte) =====
 setInterval(function(){var n=new Date(),ds=iso(n);
 occ(ds).forEach(function(e){if(!e.rem)return;var p=e.start.split(":"),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),+p[0],+p[1]-e.rem),k=e.id+"|"+ds;
-if(!S.fired[k]&&n>=t&&n-t<120000){S.fired[k]=1;save();notify(title(e,ds),"Commence à "+e.start)}})},30000);
+if(!S.fired[k]&&n>=t&&n-t<120000){S.fired[k]=1;save();notify(tr(title(e,ds)),tr("Commence à "+e.start))}})},30000);
+
+// ===== Démarrage : écrire son programme, ou coller un code =====
+var su="table";
+function finish(t){S.ready=true;save();tab=t||"today";render()}
+function guess(t){t=t.toLowerCase();
+if(/cours|fac|univ|td|tp|amphi|r[ée]vis/.test(t))return"uni";
+if(/web|code|dev|site|react|html/.test(t))return"web";
+if(/plc|automate/.test(t))return"plc";
+if(/sport|gym|foot|course|run|muscu|marche|entra|étir|yoga/.test(t))return"sport";
+if(/langue|anglais|allemand|english|deutsch|franc|espagnol/.test(t))return"lang";
+return"loisir"}
+function rowHtml(i){return'<div class="row r'+i+'" style="margin-top:6px"><input type="text" placeholder="Ex : cours, sport, révision" style="flex:2 1 150px"><input type="time" style="flex:1 1 90px" aria-label="Début"><input type="time" style="flex:1 1 90px" aria-label="Fin"><button class="btn ghost" onclick="this.parentNode.remove()" aria-label="Supprimer la ligne">×</button></div>'}
+function addRow(i){document.getElementById("rows"+i).insertAdjacentHTML("beforeend",rowHtml(i))}
+function copyPrev(i){var src=document.querySelectorAll(".r"+(i-1));
+[].slice.call(src).forEach(function(r){var v=r.querySelectorAll("input");if(!v[0].value&&!v[1].value&&!v[2].value)return;
+addRow(i);var rs=document.querySelectorAll(".r"+i),d=rs[rs.length-1].querySelectorAll("input");d[0].value=v[0].value;d[1].value=v[1].value;d[2].value=v[2].value})}
+function vSetup(){
+var h='<h1>Mon programme</h1><p class="sub">Pour chaque jour, écris l’activité et ses heures. Laisse vide les jours où tu n’as rien.</p>'+tplBtns();
+for(var i=0;i<7;i++){h+='<div class="card"><b>'+DAYF[i]+'</b><div id="rows'+i+'">'+rowHtml(i)+'</div><div class="row" style="margin-top:8px"><button class="btn ghost" onclick="addRow('+i+')">+ Ajouter</button>'+(i?'<button class="btn ghost" onclick="copyPrev('+i+')">Comme '+DAYN[i-1]+'</button>':"")+"</div></div>"}
+return h+'<div class="row"><button class="btn" onclick="buildTable()">Créer mon programme</button></div>'}
+function addEv(map,t,s,e,c,d){var k=t+s+e+c;if(!map[k])map[k]={id:"g"+Math.random().toString(36).slice(2,8),title:t,start:s,end:e,cat:c,rem:S.defRem==null?30:S.defRem,repeat:"days",days:[],date:"",note:""};map[k].days.push(d)}
+function buildTable(){var map={},n=0;
+for(var i=0;i<7;i++){var rs=document.querySelectorAll(".r"+i);
+for(var j=0;j<rs.length;j++){var v=rs[j].querySelectorAll("input"),t=v[0].value.trim(),s=v[1].value,e=v[2].value;
+if(!t&&!s&&!e)continue;
+if(!t||!s||!e){alert(DAYF[i]+" : remplis l’activité, le début et la fin.");return}
+if(e<=s){alert(DAYF[i]+" ("+t+") : la fin doit être après le début.");return}
+addEv(map,t,s,e,guess(t),i);n++}}
+if(!n){alert("Écris au moins une activité.");return}
+S.events=Object.keys(map).map(function(k){return map[k]});finish()}
+// ===== Langues (fr / en / ar) =====
+var LANG=S.lang||"fr";
+var EX=`Aujourd’hui|Today|اليوم
+Agenda|Agenda|الأجندة
+Notes|Notes|الملاحظات
+Objectifs|Goals|الأهداف
+Réglages|Settings|الإعدادات
+Bienvenue|Welcome|مرحباً بك
+Dis-moi comment t’appeler.|Tell me what to call you.|قل لي كيف أناديك.
+Prénom|First name|الاسم
+Nom|Last name|اللقب
+Commencer|Start|ابدأ
+Progression|Progress|التقدم
+Prochain|Next|التالي
+Rien de prévu aujourd’hui. Ajoute un événement dans l’agenda.|Nothing planned today. Add an event in the agenda.|لا شيء مبرمج اليوم. أضف حدثاً في الأجندة.
+Semaine|Week|أسبوع
+Mois|Month|شهر
+‹ Semaine|‹ Week|‹ أسبوع
+Semaine ›|Week ›|أسبوع ›
+Aucun événement ce jour-là.|No events that day.|لا أحداث في هذا اليوم.
+Ajouter|Add|إضافة
++ Ajouter|+ Add|+ إضافة
+Nouvel événement|New event|حدث جديد
+Modifier événement|Edit event|تعديل الحدث
+Titre|Title|العنوان
+Date|Date|التاريخ
+Début|Start|البداية
+Fin|End|النهاية
+Catégorie|Category|الفئة
+Rappel|Reminder|التذكير
+Répétition|Repeat|التكرار
+Note|Note|ملاحظة
+Enregistrer|Save|حفظ
+Annuler|Cancel|إلغاء
+Supprimer|Delete|حذف
+Université|University|الجامعة
+Web dev|Web dev|تطوير المواقع
+Langue|Language|اللغة
+Sport|Sport|الرياضة
+Loisir|Leisure|ترفيه
+Révision université|University review|مراجعة الجامعة
+Film / PlayStation|Movie / PlayStation|فيلم / PlayStation
+Langue du jour|Language of the day|لغة اليوم
+Aucun|None|بدون
+10 min avant|10 min before|قبل 10 دقائق
+30 min avant|30 min before|قبل 30 دقيقة
+1 h avant|1 h before|قبل ساعة
+1 jour avant|1 day before|قبل يوم
+Jamais|Never|أبداً
+Chaque jour|Every day|كل يوم
+Chaque semaine|Every week|كل أسبوع
+Jours choisis|Selected days|أيام محددة
+Rechercher|Search|بحث
+Aucune note. Appuie sur + pour en écrire une.|No notes yet. Tap + to write one.|لا ملاحظات. اضغط + لكتابة واحدة.
+Nouvelle note|New note|ملاحظة جديدة
+Modifier note|Edit note|تعديل الملاحظة
+Contenu|Content|المحتوى
+Tags (séparés par des virgules)|Tags (comma separated)|وسوم (مفصولة بفواصل)
+Lier à un événement|Link to an event|ربط بحدث
+Langues|Languages|اللغات
+Focus|Focus|تركيز
+Pause|Pause|استراحة
+Démarrer|Start|ابدأ
+Réinitialiser|Reset|إعادة ضبط
+Cette semaine · série en cours :|This week · current streak:|هذا الأسبوع · السلسلة الحالية:
+Profil|Profile|الملف الشخصي
+Thème|Theme|المظهر
+Automatique|Automatic|تلقائي
+Clair|Light|فاتح
+Sombre|Dark|داكن
+Notifications|Notifications|الإشعارات
+Activer|Enable|تفعيل
+Désactiver|Disable|تعطيل
+Sauvegarde|Backup|نسخة احتياطية
+Copier|Copy|نسخ
+Importer|Import|استيراد
+Tout réinitialiser|Reset everything|إعادة ضبط كل شيء
+Vider l’agenda|Clear the agenda|مسح الأجندة
+Rappel par défaut|Default reminder|التذكير الافتراضي
+Semaine d’étude (jeudi jusqu’à 12:50)|Study week (Thursday until 12:50)|أسبوع الدراسة (الخميس حتى 12:50)
+Semaine normale (pas de cours le jeudi)|Normal week (no class on Thursday)|أسبوع عادي (بدون دراسة الخميس)
+Langue de l’app|App language|لغة التطبيق
+Premier jour de la semaine|First day of the week|أول يوم في الأسبوع
+Taille du texte|Text size|حجم النص
+Langue à pratiquer|Language to practice|اللغة للتدرّب عليها
+Normal|Normal|عادي
+Grand|Large|كبير
+Allemand + Anglais|German + English|الألمانية + الإنجليزية
+Allemand|German|الألمانية
+Anglais|English|الإنجليزية
+Aucune|None|بدون
+Révision allemand + anglais|German + English review|مراجعة الألمانية والإنجليزية
+Dimanche|Sunday|الأحد
+Lundi|Monday|الاثنين
+Mardi|Tuesday|الثلاثاء
+Mercredi|Wednesday|الأربعاء
+Jeudi|Thursday|الخميس
+Vendredi|Friday|الجمعة
+Samedi|Saturday|السبت
+Dim|Sun|أحد
+Lun|Mon|اثنين
+Mar|Tue|ثلاثاء
+Mer|Wed|أربعاء
+Jeu|Thu|خميس
+Ven|Fri|جمعة
+Sam|Sat|سبت
+janvier|January|يناير
+février|February|فبراير
+mars|March|مارس
+avril|April|أبريل
+mai|May|ماي
+juin|June|يونيو
+juillet|July|يوليوز
+août|August|غشت
+septembre|September|سبتمبر
+octobre|October|أكتوبر
+novembre|November|نوفمبر
+décembre|December|ديسمبر
+Entre ton prénom.|Enter your first name.|أدخل اسمك.
+Le titre est obligatoire.|The title is required.|العنوان إجباري.
+L’heure de fin doit être après le début.|The end time must be after the start.|وقت النهاية يجب أن يكون بعد البداية.
+Choisis une date.|Pick a date.|اختر تاريخاً.
+Choisis au moins un jour.|Pick at least one day.|اختر يوماً واحداً على الأقل.
+Supprimer cet événement (et ses répétitions) ?|Delete this event (and its repeats)?|حذف هذا الحدث (وتكراراته)؟
+Supprimer cette note ?|Delete this note?|حذف هذه الملاحظة؟
+Supprimer tous les événements ?|Delete all events?|حذف كل الأحداث؟
+Tout effacer ?|Erase everything?|مسح كل شيء؟
+Texte invalide. Colle une sauvegarde complète.|Invalid text. Paste a full backup.|نص غير صالح. الصق نسخة كاملة.
+Données importées.|Data imported.|تم استيراد البيانات.
+Ce navigateur ne gère pas les notifications.|This browser does not support notifications.|هذا المتصفح لا يدعم الإشعارات.
+Permission refusée. Autorise-la dans les réglages du navigateur.|Permission denied. Allow it in your browser settings.|تم رفض الإذن. اسمح به من إعدادات المتصفح.
+Écris au moins une activité.|Write at least one activity.|اكتب نشاطاً واحداً على الأقل.
+Pause de 5 minutes|5-minute break|استراحة 5 دقائق
+Retour au focus|Back to focus|العودة للتركيز
+Mon programme|My schedule|برنامجي
+Pour chaque jour, écris l’activité et ses heures. Laisse vide les jours où tu n’as rien.|For each day, write the activity and its times. Leave days with nothing empty.|لكل يوم، اكتب النشاط وأوقاته. اترك فارغاً الأيام التي لا شيء فيها.
+Créer mon programme|Create my schedule|أنشئ برنامجي
+Ex : cours, sport, révision|e.g. class, sport, review|مثال: دراسة، رياضة، مراجعة
+Supprime tous les événements pour repartir de zéro.|Deletes all events so you can start fresh.|يحذف كل الأحداث لتبدأ من جديد.
+Copie ce texte pour sauvegarder, colle-le pour restaurer.|Copy this text to back up, paste it to restore.|انسخ هذا النص للحفظ، والصقه للاستعادة.
+Fait|Done|تم
+Supprimer la ligne|Delete row|حذف السطر
+Rechercher un événement|Search an event|ابحث عن حدث
+Aucun événement.|No events.|لا أحداث.
+Journal|Journal|اليوميات
+Qu’as-tu fait aujourd’hui ?|What did you do today?|ماذا فعلت اليوم؟
+Demain|Tomorrow|غداً
+Chrono|Timer|مؤقت
+Ignorer ce jour|Skip this day|تخطي هذا اليوم
+Aucune activité terminée.|No completed activity.|لا نشاط منجز.
+Statistiques de la semaine|Weekly stats|إحصائيات الأسبوع
+Statistiques du mois|Monthly stats|إحصائيات الشهر
+Mes objectifs de la semaine|My weekly goals|أهدافي للأسبوع
+Catégories|Categories|الفئات
+Calendrier (.ics)|Calendar (.ics)|التقويم (.ics)
+Exporter|Export|تصدير
+Importer un fichier .ics|Import a .ics file|استيراد ملف .ics
+Modèles :|Templates:|نماذج:
+Étudiant|Student|طالب
+Employé|Employee|موظف
+Sportif|Athlete|رياضي
+Un nom par catégorie, avec sa couleur.|One name per category, with its color.|اسم لكل فئة مع لونها.
+Exporte tes événements vers le calendrier du téléphone, ou importe un fichier.|Export your events to your phone calendar, or import a file.|صدّر أحداثك إلى تقويم الهاتف، أو استورد ملفاً.`;
+var SUBS=`Désactivées. |Disabled. |معطّلة. 
+Activées. |Enabled. |مفعّلة. 
+Les rappels arrivent seulement quand l’app est ouverte. Sur iPhone, ajoute d’abord la page à l’écran d’accueil.|Reminders only arrive while the app is open. On iPhone, add the page to your home screen first.|التذكيرات تصل فقط والتطبيق مفتوح. على آيفون، أضف الصفحة أولاً إلى الشاشة الرئيسية.
+remplis l’activité, le début et la fin.|fill in the activity, start and end.|املأ النشاط والبداية والنهاية.
+ : la fin doit être après le début.| : the end must be after the start.| : النهاية يجب أن تكون بعد البداية.`;
+var TX={},TSUB=[];
+EX.split("\n").forEach(function(l){var p=l.split("|");TX[p[0]]={en:p[1],ar:p[2]}});
+SUBS.split("\n").forEach(function(l){var p=l.split("|");TSUB.push([p[0],{en:p[1],ar:p[2]}])});
+["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"].forEach(function(d){TSUB.push([d,TX[d]])});
+function T1(k){return TX[k]?TX[k][LANG]:k}
+var DR="Dimanche|Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi",MR="janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre";
+var PAT=[
+[/^Salut, (.*)$/,function(m){return(LANG=="en"?"Hi, ":"مرحباً، ")+m[1]}],
+[/^Langue du jour : (.*)$/,function(m){return T1("Langue du jour")+": "+tr(m[1])}],
+[/^Langue : (.*)$/,function(m){return T1("Langue")+": "+tr(m[1])}],
+[/^Comme (.+)$/,function(m){return(LANG=="en"?"Same as ":"مثل ")+T1(m[1])}],
+[/^à (\d\d:\d\d)$/,function(m){return(LANG=="en"?"at ":"على الساعة ")+m[1]}],
+[/^Commence à (.*)$/,function(m){return(LANG=="en"?"Starts at ":"يبدأ على الساعة ")+m[1]}],
+[/^Lié : (.*)$/,function(m){return(LANG=="en"?"Linked: ":"مرتبط: ")+m[1]}],
+[/^(\d+) jour\(s\)$/,function(m){return m[1]+(LANG=="en"?" day(s)":" يوم")}],
+[new RegExp("^("+MR+") (\\d{4})$"),function(m){return T1(m[1])+" "+m[2]}],
+[new RegExp("^("+DR+") (\\d.*)$"),function(m){return T1(m[1])+" "+m[2]}],
+[/^(\d\d:\d\d – \d\d:\d\d) · ([^·]+)(.*)$/,function(m){return m[1]+" · "+tr(m[2].trim())+m[3]}],
+[/^(\d+) événement\(s\) importé\(s\)\.$/,function(m){return m[1]+(LANG=="en"?" event(s) imported.":" حدث تم استيراده.")}],
+[/^Bilan du samedi : (.*)$/,function(m){return(LANG=="en"?"Saturday review: ":"ملخص السبت: ")+m[1]}]];
+function tr(t){if(LANG=="fr")return t;var c=t.trim();if(!c)return t;
+var lead=t.slice(0,t.indexOf(c)),trail=t.slice(t.indexOf(c)+c.length);
+if(TX[c])return lead+TX[c][LANG]+trail;
+for(var i=0;i<PAT.length;i++){var m=c.match(PAT[i][0]);if(m)return lead+PAT[i][1](m)+trail}
+TSUB.forEach(function(p){if(c.indexOf(p[0])>=0)c=c.split(p[0]).join(p[1][LANG])});
+return lead+c+trail}
+function i18n(root){root=root||document.getElementById("app");
+document.documentElement.dir=LANG=="ar"?"rtl":"ltr";document.documentElement.lang=LANG;
+if(LANG=="fr")return;
+var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[],n;
+while(n=w.nextNode()){var pn=n.parentNode.nodeName;if(pn!="TEXTAREA"&&pn!="SCRIPT"&&pn!="STYLE")ns.push(n)}
+ns.forEach(function(x){var v=tr(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v});
+[].slice.call(root.querySelectorAll("[placeholder],[aria-label]")).forEach(function(el){
+["placeholder","aria-label"].forEach(function(a){if(el.hasAttribute(a))el.setAttribute(a,tr(el.getAttribute(a)))})})}
+var _al=window.alert,_cf=window.confirm;
+window.alert=function(m){_al(tr(String(m)))};window.confirm=function(m){return _cf(tr(String(m)))};
+function langBtns(){return'<div class="row" style="margin-bottom:10px">'+[["fr","Français"],["en","English"],["ar","العربية"]].map(function(l){return'<button class="btn'+(LANG==l[0]?"":" ghost")+'" onclick="S.lang=\''+l[0]+'\';LANG=\''+l[0]+'\';save();render()">'+l[1]+"</button>"}).join("")+"</div>"}
+function opt(a,c){return a.map(function(o){return'<option value="'+o[0]+'"'+(String(c)==String(o[0])?" selected":"")+">"+o[1]+"</option>"}).join("")}
+function quickTheme(){var dk=S.theme=="dark"||(S.theme=="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);S.theme=dk?"light":"dark";save();render()}
+// ===== Extras : stats, objectifs, catégories, chrono, .ics, modèles, journal =====
+var DEFN={},DEFC={uni:"#3d5a98",web:"#0e7c7b",plc:"#c2701a",lang:"#8a4fa3",sport:"#b8402f",loisir:"#5d8a2e"},eq="";
+Object.keys(CATS).forEach(function(k){DEFN[k]=CATS[k][0]});
+function applyCats(){Object.keys(CATS).forEach(function(k){CATS[k][0]=S.catn[k]||DEFN[k];document.documentElement.style.setProperty(CATS[k][1],S.catc[k]||DEFC[k])})}
+function setCatN(k,v){v=v.trim();if(!v||v==tr(DEFN[k]))delete S.catn[k];else S.catn[k]=v;save();render()}
+function setCatC(k,v){S.catc[k]=v;save();render()}
+function dur(e){var s=e.start.split(":"),f=e.end.split(":");return(+f[0]*60+ +f[1])-(+s[0]*60+ +s[1])}
+function evExtra(e,ds,k){return(S.act[k]?" · "+S.act[k]+" min":"")+(S.run&&S.run.k==k?" · ⏱":"")}
+function mv(id,ds){var e=S.events.filter(function(x){return x.id==id})[0];if(!e)return;var t=parse(ds);t.setDate(t.getDate()+1);
+S.skip[id+"|"+ds]=1;S.events.push({id:"m"+Date.now(),title:title(e,ds),start:e.start,end:e.end,cat:e.cat,rem:e.rem,repeat:"none",days:[],date:iso(t),note:e.note||""});save();render()}
+function skipDay(id){S.skip[id+"|"+sel]=1;save();closeM();render()}
+function tg(k){var now=Date.now();
+if(S.run){var o=S.run;S.act[o.k]=(S.act[o.k]||0)+Math.max(1,Math.round((now-o.t)/60000));S.run=null;if(o.k==k){save();render();return}}
+S.run={k:k,t:now};save();render()}
+function seTyping(v){eq=v;render();var i=document.getElementById("eqi");if(i){i.focus();i.setSelectionRange(v.length,v.length)}}
+function evSearch(){var h='<input type="text" id="eqi" placeholder="Rechercher un événement" value="'+esc(eq)+'" oninput="seTyping(this.value)" style="margin:6px 0">';
+if(eq){var seen={},l=S.events.filter(function(e){if(e.title.toLowerCase().indexOf(eq.toLowerCase())<0||seen[e.id])return false;seen[e.id]=1;return true});
+h+=l.length?l.map(function(e){return'<div class="card ev" style="--col:var('+CATS[e.cat][1]+');cursor:pointer" onclick="openEv(\''+e.id+'\')"><div class="t"><b>'+esc(e.title)+"</b><small>"+e.start+" – "+e.end+" · "+(e.repeat=="none"?e.date:(e.days||[]).map(function(d){return DAYN[d]}).join(" "))+"</small></div></div>"}).join(""):'<div class="empty">Aucun événement.</div>'}
+return h}
+function journalCard(ds){return'<div class="card"><b>Journal</b><textarea rows="3" placeholder="Qu’as-tu fait aujourd’hui ?" onchange="S.journal[\''+ds+'\']=this.value;save()">'+esc(S.journal[ds]||"")+"</textarea></div>"}
+function statRange(from,n){var o={};for(var i=0;i<n;i++){var x=new Date(from);x.setDate(from.getDate()+i);var s=iso(x);
+occ(s).forEach(function(e){var k=e.id+"|"+s;if(S.done[k])o[e.cat]=(o[e.cat]||0)+(S.act[k]||dur(e))})}return o}
+function statHtml(t,o){var ks=Object.keys(o),mx=Math.max.apply(null,ks.map(function(k){return o[k]}).concat([1])),h="<h2>"+t+"</h2>";
+if(!ks.length)return h+'<div class="empty">Aucune activité terminée.</div>';
+ks.forEach(function(k){h+='<div class="card"><div class="row" style="justify-content:space-between"><b>'+CATS[k][0]+"</b><span>"+(o[k]/60).toFixed(1)+' h</span></div><div class="bar" style="margin-top:8px;--col:var('+CATS[k][1]+')"><i style="width:'+Math.round(o[k]/mx*100)+'%"></i></div></div>'});return h}
+function vStats(){var n=new Date(),dm=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+return statHtml("Statistiques de la semaine",statRange(weekStart(n),7))+statHtml("Statistiques du mois",statRange(new Date(n.getFullYear(),n.getMonth(),1),dm))}
+function vGoalEdit(){return"<h2>Mes objectifs de la semaine</h2><div class=\"card\">"+Object.keys(CATS).map(function(k){return'<div class="row" style="justify-content:space-between;margin:6px 0"><span>'+CATS[k][0]+'</span><input type="number" min="0" max="14" style="width:80px" value="'+(S.gt[k]||0)+'" onchange="S.gt[\''+k+'\']=+this.value;save();render()"></div>'}).join("")+"</div>"}
+// .ics
+function dl(name,text,mime){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+function ie(t){return String(t||"").replace(/\\/g,"\\\\").replace(/[,;]/g,"\\$&").replace(/\n/g,"\\n")}
+function exportIcs(){var BD=["SU","MO","TU","WE","TH","FR","SA"],L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Planner//FR","CALSCALE:GREGORIAN"],st=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+S.events.forEach(function(e){var x=new Date(),days=[];
+if(e.repeat=="none"){if(!e.date)return;x=parse(e.date)}
+else{days=e.repeat=="daily"?[0,1,2,3,4,5,6]:(e.repeat=="weekly"&&e.date?[parse(e.date).getDay()]:(e.days||[]));if(!days.length)return;
+for(var i=0;i<7&&days.indexOf(x.getDay())<0;i++)x.setDate(x.getDate()+1)}
+var d=iso(x).replace(/-/g,"");
+L.push("BEGIN:VEVENT","UID:"+e.id+"@planner","DTSTAMP:"+st,"DTSTART:"+d+"T"+e.start.replace(":","")+"00","DTEND:"+d+"T"+e.end.replace(":","")+"00","SUMMARY:"+ie(title(e,iso(x))));
+if(e.repeat=="daily")L.push("RRULE:FREQ=DAILY");else if(e.repeat!="none")L.push("RRULE:FREQ=WEEKLY;BYDAY="+days.map(function(k){return BD[k]}).join(","));
+if(e.note)L.push("DESCRIPTION:"+ie(e.note));
+if(e.rem>0)L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Rappel","TRIGGER:-PT"+e.rem+"M","END:VALARM");
+L.push("END:VEVENT")});
+L.push("END:VCALENDAR");dl("planner.ics",L.join("\r\n"),"text/calendar")}
+function impIcs(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){
+var txt=String(r.result).replace(/\r?\n[ \t]/g,""),BD=["SU","MO","TU","WE","TH","FR","SA"],n=0;
+txt.split("BEGIN:VEVENT").slice(1).forEach(function(b){
+var g=function(re){var m=b.match(re);return m?m[1]:""},sm=g(/^SUMMARY[^:\n]*:(.*)$/m).replace(/\\([,;])/g,"$1").replace(/\\n/g,"\n").trim(),
+a=b.match(/^DTSTART[^:\n]*:(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/m),z=b.match(/^DTEND[^:\n]*:\d{8}T(\d\d)(\d\d)/m),rr=g(/^RRULE:(.*)$/m);
+if(!sm||!a)return;var s=a[4]+":"+a[5],e=z?z[1]+":"+z[2]:s;if(e<=s)e=("0"+Math.min(23,+a[4]+1)).slice(-2)+":"+a[5];
+var o={id:"i"+Date.now()+n,title:sm,start:s,end:e,cat:guess(sm),rem:S.defRem==null?30:S.defRem,repeat:"none",days:[],date:a[1]+"-"+a[2]+"-"+a[3],note:""};
+if(/FREQ=DAILY/.test(rr))o.repeat="daily";
+else if(/FREQ=WEEKLY/.test(rr)){var by=rr.match(/BYDAY=([A-Z,]+)/);o.repeat="days";o.days=by?by[1].split(",").map(function(x){return BD.indexOf(x.slice(-2))}).filter(function(x){return x>=0}):[parse(o.date).getDay()]}
+S.events.push(o);n++});
+save();render();alert(n+" événement(s) importé(s).")};r.readAsText(f)}
+function setExtra(){
+return'<div class="card"><b>Catégories</b><p class="sub">Un nom par catégorie, avec sa couleur.</p>'+Object.keys(CATS).map(function(k){return'<div class="row" style="margin:6px 0"><input type="text" style="flex:1" value="'+esc(S.catn[k]||tr(DEFN[k]))+'" onchange="setCatN(\''+k+'\',this.value)"><input type="color" value="'+(S.catc[k]||DEFC[k])+'" onchange="setCatC(\''+k+'\',this.value)" style="width:46px;height:38px;border:0;background:none"></div>'}).join("")+'</div><div class="card"><b>Calendrier (.ics)</b><p class="sub">Exporte tes événements vers le calendrier du téléphone, ou importe un fichier.</p><div class="row"><button class="btn" onclick="exportIcs()">Exporter</button></div><label>Importer un fichier .ics</label><input type="file" accept=".ics,text/calendar" onchange="impIcs(this)"></div>'}
+// modèles de départ
+var TPL={stu:[["Cours","08:30","14:30",[0,3]],["Cours","08:00","14:00",[1,2]],["Cours","08:00","12:50",[4]],["Révision","15:30","16:30",[0,1,2,3,4]],["Projet web","17:00","18:30",[0,3,4]],["Sport","17:00","18:00",[1,2,4]],["Langue","19:00","19:30",[0,1,2,3,4,5,6]],["Film","21:00","23:00",[3,5]]],
+emp:[["Travail","08:00","16:00",[0,1,2,3,4]],["Sport","17:30","18:30",[0,2,4]],["Famille","19:00","21:00",[0,1,2,3,4,5,6]],["Lecture","21:30","22:00",[0,1,2,3,4]]],
+ath:[["Entraînement","07:00","08:30",[0,1,2,3,4,5]],["Étirements","12:30","13:00",[0,1,2,3,4,5]],["Entraînement","17:00","18:30",[0,2,4]],["Repos","20:00","21:00",[6]]]};
+function tplBtns(){return'<div class="row" style="margin-bottom:10px"><span class="sub" style="margin:0">Modèles :</span><button class="btn ghost" onclick="fillTpl(\'stu\')">Étudiant</button><button class="btn ghost" onclick="fillTpl(\'emp\')">Employé</button><button class="btn ghost" onclick="fillTpl(\'ath\')">Sportif</button></div>'}
+function fillTpl(n){for(var i=0;i<7;i++)document.getElementById("rows"+i).innerHTML="";
+TPL[n].forEach(function(r){r[3].forEach(function(d){addRow(d);var rs=document.querySelectorAll(".r"+d),x=rs[rs.length-1].querySelectorAll("input");x[0].value=r[0];x[1].value=r[1];x[2].value=r[2]})});
+for(var j=0;j<7;j++)if(!document.querySelectorAll(".r"+j).length)addRow(j)}
 render();
 </script>
 </body>
